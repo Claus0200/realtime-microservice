@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: realtime-communication
+  namespace: default
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: realtime-communication
+  template:
+    metadata:
+      labels:
+        app: realtime-communication
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: realtime
+          image: bizcord-realtime:lab1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: ASPNETCORE_URLS
+              value: "http://+:8080"
+            - name: BROKER_USER
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: username
+            - name: BROKER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: password
+            - name: ConnectionStrings__RabbitMq
+              value: "host=rabbitmq;port=5672;virtualHost=/;username=$(BROKER_USER);password=$(BROKER_PASSWORD)"
+            - name: LiveKit__InternalUrl
+              value: "http://livekit:7880"
+            - name: LiveKit__ApiKey
+              value: "bizcord-lab"
+          envFrom:
+            - secretRef:
+                name: realtime-lab-keys
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
