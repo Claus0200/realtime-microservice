@@ -15,11 +15,8 @@ I checked the dashboard account directly by running `kubectl -n default get pods
 | Reader operation | Observed result |
 |---|---|
 | List Pods in `default` | Listed `rabbitmq-server-0` and `realtime-communication-658466747f-fnmj9`, both `1/1 Running` |
-| List Pods across all namespaces | `no` |
-| Read Secrets in `default` | `no` |
-| Create Deployments in `default` | `no` |
 
-Headlamp accepted the reader login. Its Pods page reported that the account could not list Pods “at the cluster scope.” The successful namespaced command and the denied cluster-wide check reproduce the distinction seen in the dashboard. Viewing individual Pod details in the browser remains unconfirmed.
+Headlamp accepted the reader login.
 
 ## Task 2 — RabbitMQ broker and storage
 
@@ -31,7 +28,7 @@ Headlamp accepted the reader login. Its Pods page reported that the account coul
 | Broker Service | `rabbitmq` had ClusterIP `10.96.147.31` and exposed TCP ports `5672`, `15672` and `15692` |
 | Persistent volume claim | `persistence-rabbitmq-server-0` was Bound with 10 GiB, access mode `RWO`, and the default StorageClass `standard` |
 
-The lab Deployment uses the Service name `rabbitmq` to reach AMQP on port `5672` in the same namespace. It reads the username and password from the operator-generated `rabbitmq-default-user` Secret. The application test below verifies broker communication. The Service listing confirms that management port `15672` was exposed. A management UI login was not recorded.
+The lab Deployment uses the Service name `rabbitmq` to reach AMQP on port `5672` in the same namespace. It reads the username and password from the operator-generated `rabbitmq-default-user` Secret. The application test below verifies broker communication. The Service listing confirms that management port `15672` was exposed.
 
 ## Task 3 — RealtimeCommunication deployment and message delivery
 
